@@ -1,72 +1,123 @@
 import { motion } from 'framer-motion';
-import { Target, Code2, Server, Sparkles, Bot, Workflow } from 'lucide-react';
+import {
+  Bot, Cpu, Database, Layers, Server, ShieldCheck, Sparkles, Target,
+} from 'lucide-react';
 import { profile } from '../data';
 import SectionHeading from './SectionHeading';
 
-const highlights = [
-  { icon: Code2, label: 'Java & Spring Boot', value: 'Backend Core' },
-  { icon: Server, label: 'Microservices', value: 'Architecture' },
-  { icon: Sparkles, label: 'AI Integration', value: 'Gemini + OpenAI' },
-  { icon: Target, label: 'Clean Architecture', value: 'Production-Grade' },
-  { icon: Bot, label: 'AI Agents', value: 'FastMCP • MCP' },
-  { icon: Workflow, label: 'Workflow Automation', value: 'Python • Pydantic • SMTP' },
+const EASE = [0.23, 1, 0.32, 1] as const;
+
+const capabilities = [
+  {
+    icon: Sparkles,
+    title: 'AI & LLM Applications',
+    desc: 'RAG pipelines, prompt engineering, Gemini, OpenAI & OpenRouter APIs.',
+  },
+  {
+    icon: Bot,
+    title: 'Agents & FastMCP',
+    desc: 'Multi-agent workflows, MCP tool servers, and structured tool calling.',
+  },
+  {
+    icon: Cpu,
+    title: 'Python Backend',
+    desc: 'FastAPI services, Pydantic validation, SQLAlchemy, and ChromaDB.',
+  },
+  {
+    icon: Server,
+    title: 'Java Microservices',
+    desc: 'Spring Boot, Spring Cloud Gateway, Eureka, and RabbitMQ events.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Security & Governance',
+    desc: 'OAuth2, JWT, Keycloak authentication, and RBAC access control.',
+  },
+  {
+    icon: Layers,
+    title: 'Full-Stack UI',
+    desc: 'React.js, Next.js, TypeScript, Tailwind CSS, and real-time dashboards.',
+  },
 ];
 
 export default function About() {
   return (
     <section id="about" className="section-light py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8" >
+      <div className="pointer-events-none absolute inset-0 surface-grid-light opacity-60" />
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           variant="light"
           eyebrow="About Me"
-          title={<>Building Intelligent <span className="text-gradient-purple">AI & Backend Systems</span></>}
+          title={
+            <>
+              Building Practical{' '}
+              <span className="text-gradient-light">AI &amp; Python Systems</span>
+            </>
+          }
+          subtitle="From multi-agent data copilots and FastMCP servers to production Spring Boot microservices."
         />
 
-        <div className="grid lg:grid-cols-5 gap-8 items-start ">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Narrative card */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-3 card-purple p-8"
+            transition={{ duration: 0.5, ease: EASE }}
+            className="card-light p-7 sm:p-9 lg:col-span-5"
           >
-            <p className="text-ink-700 leading-relaxed text-lg">{profile.bio}</p>
-            <div className="mt-6 pt-6 border-t border-purple-100">
-              <h4 className="font-display font-semibold text-ink-900 mb-2 flex items-center gap-2">
-                <Target size={18} className="text-purple-600" /> Career Objective
-              </h4>
-              <p className="text-ink-700 leading-relaxed">{profile.objective}</p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-medium text-emerald-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Currently building AI features @ TeamCapo
+            </div>
+
+            <p className="mt-5 text-[1.02rem] leading-[1.75] text-ink-700">
+              {profile.bio}
+            </p>
+
+            <div className="mt-7 rounded-xl border border-indigo-100 bg-indigo-50/55 p-5">
+              <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-ink-900">
+                <Target size={16} className="text-indigo-600" />
+                Engineering Focus
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                {profile.objective}
+              </p>
+            </div>
+
+            <div className="mt-6 flex items-center gap-2 border-t border-slate-100 pt-5 font-mono text-xs text-ink-500">
+              <Database size={14} className="text-indigo-500" />
+              <span>B.Tech CSE · GGSIPU · GPA 7.72 / 10.0</span>
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-2 grid grid-cols-2 gap-4"
-          >
-            {highlights.map((h, i) => {
-              const Icon = h.icon;
+          {/* Capability grid */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            {capabilities.map((cap, i) => {
+              const Icon = cap.icon;
               return (
                 <motion.div
-                  key={h.label}
-                  initial={{ opacity: 0, y: 20 }}
+                  key={cap.title}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 + i * 0.08 }}
-                  whileHover={{ y: -4 }}
-                  className="card-purple-sm p-5"
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.45, delay: i * 0.05, ease: EASE }}
+                  className="card-light group p-6"
                 >
-                  <div className="h-10 w-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-700 mb-3">
-                    <Icon size={20} />
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-600 transition-colors duration-200 group-hover:bg-indigo-600 group-hover:text-white">
+                    <Icon size={19} />
                   </div>
-                  <p className="font-display font-semibold text-sm text-ink-900">{h.label}</p>
-                  <p className="text-xs text-ink-600 mt-0.5">{h.value}</p>
+                  <h3 className="mt-4 font-display text-base font-semibold text-ink-900">
+                    {cap.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
+                    {cap.desc}
+                  </p>
                 </motion.div>
               );
             })}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

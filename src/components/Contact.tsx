@@ -1,10 +1,14 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, Linkedin, Send, CheckCircle2 } from 'lucide-react';
+import {
+  Mail, Phone, Linkedin, Send, CheckCircle2, Copy, Check, ArrowUpRight,
+} from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { FaGithub } from 'react-icons/fa6';
 import { profile } from '../data';
 import SectionHeading from './SectionHeading';
+
+const EASE = [0.23, 1, 0.32, 1] as const;
 
 type ContactFormElement = HTMLFormElement & {
   user_username: HTMLInputElement;
@@ -17,6 +21,17 @@ export default function Contact() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard blocked
+    }
+  };
 
   const sendEmail = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -47,33 +62,20 @@ export default function Contact() {
         import.meta.env.VITE_SERVICE_ID,
         import.meta.env.VITE_TEMPLATE_ID,
         form,
-        { publicKey: import.meta.env.VITE_PUBLIC_KEY }
+        { publicKey: import.meta.env.VITE_PUBLIC_KEY },
       )
       .then(
         () => {
           setSent(true);
           setError(false);
           form.reset();
-          setTimeout(() => setSent(false), 3000);
+          setTimeout(() => setSent(false), 3500);
         },
         (err) => {
           console.error('EmailJS Error:', err);
-
-          if (err && typeof err === 'object') {
-            const emailJsError = err as { status?: number; text?: string };
-
-            if (emailJsError.status !== undefined) {
-              console.log('Status:', emailJsError.status);
-            }
-
-            if (emailJsError.text !== undefined) {
-              console.log('Text:', emailJsError.text);
-            }
-          }
-
           setError(true);
           setSent(false);
-        }
+        },
       )
       .finally(() => {
         setLoading(false);
@@ -81,133 +83,205 @@ export default function Contact() {
   };
 
   const contactItems = [
-    { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
-    { icon: Phone, label: 'Phone', value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` },
-    { icon: Linkedin, label: 'LinkedIn', value: 'abhishek-mali-09', href: profile.linkedin },
-    { icon: FaGithub, label: 'GitHub', value: 'abhishekmali09', href: profile.github },
+    {
+      icon: Mail,
+      label: 'Email',
+      value: profile.email,
+      href: `mailto:${profile.email}`,
+      canCopy: true,
+    },
+    {
+      icon: Phone,
+      label: 'Phone',
+      value: profile.phone,
+      href: profile.phoneHref,
+    },
+    {
+      icon: Linkedin,
+      label: 'LinkedIn',
+      value: profile.linkedinHandle,
+      href: profile.linkedin,
+    },
+    {
+      icon: FaGithub,
+      label: 'GitHub',
+      value: profile.githubHandle,
+      href: profile.github,
+    },
   ];
 
   let buttonContent: ReactNode;
-
   if (loading) {
     buttonContent = 'Sending...';
   } else if (sent) {
     buttonContent = (
       <>
-        <CheckCircle2 size={18} /> Message Sent!
+        <CheckCircle2 size={16} /> Message Sent!
       </>
     );
   } else {
     buttonContent = (
       <>
-        Send Message <Send size={18} />
+        Send Message <Send size={15} />
       </>
     );
   }
 
   return (
-    <section id="contact" className="section-dark py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="contact" className="section-dark-alt py-24 sm:py-32">
+      <div className="pointer-events-none absolute inset-0 surface-grid-dark opacity-45" />
+
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           variant="dark"
           eyebrow="Contact"
-          title={<>Let&apos;s <span className="text-gradient-static">build something</span></>}
-          subtitle="Open to 2026 full-time roles and internships. Drop a message and I'll get back to you."
+          title={
+            <>
+              Let&apos;s build <span className="text-gradient-accent">something smart</span>
+            </>
+          }
+          subtitle="Interested in AI engineering, Python backends, MCP integrations, or full-stack roles? Reach out and I'll reply soon."
         />
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid gap-8 lg:grid-cols-12">
+          {/* Direct contact cards */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6 }}
-            className="space-y-4"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-70px' }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="space-y-3.5 lg:col-span-5"
           >
-            {contactItems.map((item, i) => {
+            {contactItems.map((item) => {
               const Icon = item.icon;
               return (
-                <motion.a
+                <div
                   key={item.label}
-                  href={item.href}
-                  target={item.href.startsWith('http') ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08 }}
-                  whileHover={{ x: 6 }}
-                  className="flex items-center gap-4 rounded-[var(--radius)] border border-purple-100 bg-white/95 p-5 text-ink-900 shadow-[0_4px_24px_rgba(76,29,149,0.12)] transition-all duration-300 group hover:-translate-y-0.5 hover:shadow-[0_12px_40px_rgba(76,29,149,0.16)]"
+                  className="card-dark group flex items-center gap-4 p-4 sm:p-5"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-700 transition-transform duration-300 group-hover:scale-110">
-                    <Icon size={22} />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-500/15 text-indigo-300">
+                    <Icon size={19} />
                   </div>
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-ink-600">{item.label}</p>
-                    <p className="font-medium text-ink-900">{item.value}</p>
-                  </div>
-                </motion.a>
+                  <a
+                    href={item.href}
+                    target={item.href.startsWith('http') ? '_blank' : undefined}
+                    rel="noopener noreferrer"
+                    className="min-w-0 flex-1"
+                  >
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                      {item.label}
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-medium text-white transition-colors group-hover:text-indigo-200">
+                      {item.value}
+                    </p>
+                  </a>
+                  {item.canCopy ? (
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-300 transition-colors hover:border-indigo-400/40 hover:bg-white/10 hover:text-white"
+                      aria-label="Copy email address"
+                      title={copied ? 'Copied!' : 'Copy email'}
+                    >
+                      {copied ? (
+                        <Check size={15} className="text-emerald-400" />
+                      ) : (
+                        <Copy size={15} />
+                      )}
+                    </button>
+                  ) : (
+                    <a
+                      href={item.href}
+                      target={item.href.startsWith('http') ? '_blank' : undefined}
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-400 transition-colors hover:border-indigo-400/40 hover:text-white"
+                      aria-label={`Open ${item.label}`}
+                    >
+                      <ArrowUpRight size={15} />
+                    </a>
+                  )}
+                </div>
               );
             })}
           </motion.div>
 
+          {/* Form card */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="rounded-[var(--radius)] border border-purple-100 bg-white/95 p-8 text-ink-900 shadow-[0_4px_24px_rgba(76,29,149,0.12)]"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-70px' }}
+            transition={{ duration: 0.45, delay: 0.08, ease: EASE }}
+            className="card-dark p-7 sm:p-8 lg:col-span-7"
           >
             <form ref={formRef} onSubmit={sendEmail} className="space-y-5">
-              <div>
-                <label htmlFor="user_username" className="mb-1.5 block text-sm text-ink-700">
-                  Name
-                </label>
-                <input
-                  required
-                  name="user_username"
-                  id="user_username"
-                  className="input-light"
-                  placeholder="Your name"
-                />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="user_username"
+                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-slate-300"
+                  >
+                    Name
+                  </label>
+                  <input
+                    required
+                    name="user_username"
+                    id="user_username"
+                    className="input-dark"
+                    placeholder="Your name"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="user_email"
+                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-slate-300"
+                  >
+                    Email
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    name="user_email"
+                    id="user_email"
+                    className="input-dark"
+                    placeholder="you@example.com"
+                  />
+                </div>
               </div>
+
               <div>
-                <label htmlFor="user_email" className="mb-1.5 block text-sm text-ink-700">
-                  Email
-                </label>
-                <input
-                  required
-                  type="email"
-                  name="user_email"
-                  id="user_email"
-                  className="input-light"
-                  placeholder="you@example.com"
-                />
-              </div>
-              <div>
-                <label htmlFor="user_message" className="mb-1.5 block text-sm text-ink-700">
+                <label
+                  htmlFor="user_message"
+                  className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-slate-300"
+                >
                   Message
                 </label>
                 <textarea
                   required
-                  rows={4}
+                  rows={5}
                   name="user_message"
                   id="user_message"
-                  className="input-light resize-none"
-                  placeholder="Tell me about the role or project..."
+                  className="input-dark resize-none"
+                  placeholder="Tell me about the role, project, or idea..."
                 />
               </div>
-              <motion.button
+
+              <button
                 type="submit"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
                 disabled={loading}
-                className={`w-full btn-white ${sent ? '!bg-emerald-500 !text-white' : ''}`}
+                className={`w-full ${
+                  sent
+                    ? 'inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition-colors'
+                    : 'btn-primary-dark'
+                } disabled:opacity-60`}
               >
                 {buttonContent}
-              </motion.button>
-              {error ? (
-                <p className="text-sm text-red-600">Please check the form details and try again.</p>
-              ) : null}
+              </button>
+
+              {error && (
+                <p className="text-sm text-rose-400">
+                  Something went wrong — please verify your details or email me directly at {profile.email}.
+                </p>
+              )}
             </form>
           </motion.div>
         </div>

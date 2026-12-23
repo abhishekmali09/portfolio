@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
-export function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState(ids[0]);
+export function useActiveSection(ids: readonly string[]) {
+  const [active, setActive] = useState(ids[0] ?? '');
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -17,5 +18,6 @@ export function useActiveSection(ids: string[]) {
     });
     return () => observer.disconnect();
   }, [ids]);
+
   return active;
 }

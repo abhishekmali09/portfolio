@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import BackToTop from './components/BackToTop';
-import LoadingScreen from './components/LoadingScreen';
 import Hero from './components/Hero';
 import About from './components/About';
 import Skills from './components/Skills';
@@ -13,33 +11,25 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 
 function App() {
-  const [loading, setLoading] = useState(true);
-
   return (
-    <>
-      <AnimatePresence>
-        {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
-      </AnimatePresence>
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-x-hidden bg-obsidian-950">
+        <Navbar />
 
-      {!loading && (
-        <div className="relative min-h-screen overflow-x-hidden">
-          <Navbar />
+        <main className="relative z-10">
+          <Hero />
+          <About />
+          <Skills />
+          <Experience />
+          <Projects />
+          <Education />
+          <Contact />
+        </main>
 
-          <main className="relative z-10">
-            <Hero />
-            <About />
-            <Skills />
-            <Experience />
-            <Projects />
-            <Education />
-            <Contact />
-          </main>
-
-          <Footer />
-          <BackToTop />
-        </div>
-      )}
-    </>
+        <Footer />
+        <BackToTop />
+      </div>
+    </MotionConfig>
   );
 }
 

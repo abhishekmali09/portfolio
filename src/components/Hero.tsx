@@ -1,26 +1,10 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { FaGithub } from 'react-icons/fa';
-import { ArrowDown, FolderGit2 } from 'lucide-react';
-import { profile } from '../data';
-const EASE = [0.4, 0, 0.2, 1] as const;
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { ArrowDown, ArrowUpRight, Mail, Terminal } from 'lucide-react';
+import { heroStats, profile } from '../data';
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15, delayChildren: 0.2 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: EASE },
-  },
-};
+const EASE = [0.23, 1, 0.32, 1] as const;
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -29,105 +13,187 @@ export default function Hero() {
     offset: ['start start', 'end start'],
   });
 
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-  const contentY = useTransform(scrollYProgress, [0, 0.5], [0, -60]);
+  const contentY = useTransform(scrollYProgress, [0, 0.7], [0, -40]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0.15]);
 
   const scrollTo = (id: string) =>
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-
-  const roleLine = profile.heroRoles.join(' | ');
 
   return (
     <section
       ref={sectionRef}
       id="home"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden"
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-obsidian-950 text-white"
     >
-      <motion.div
-        style={{ scale: bgScale }}
-        className="absolute inset-0 -z-20"
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url(${profile.heroBackground})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            zIndex: -20,
-          }}
-        />
-      </motion.div>
+      {/* Atmospheric layered backdrop */}
+      <div className="pointer-events-none absolute inset-0 surface-grid-dark opacity-70" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 55% at 50% -8%, rgba(99, 102, 241, 0.28), transparent 62%), radial-gradient(ellipse 50% 40% at 85% 35%, rgba(139, 92, 246, 0.16), transparent 65%), radial-gradient(ellipse 45% 40% at 15% 70%, rgba(52, 211, 153, 0.08), transparent 65%)',
+        }}
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-obsidian-950 to-transparent" />
 
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black/30 via-black/10 to-black/40" />
-
+      {/* Main hero content */}
       <motion.div
-        style={{ opacity: contentOpacity, y: contentY }}
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 mx-auto max-w-5xl px-5 py-28 text-center sm:px-8"
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pt-28 pb-12 text-center sm:px-8"
       >
-        <motion.p
-          variants={itemVariants}
-          className="font-montserrat text-sm font-semibold uppercase tracking-[6px] text-white/80 sm:text-base md:text-lg"
+        {/* Status pill */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EASE }}
+          className="inline-flex items-center gap-2.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-4 py-1.5 backdrop-blur-md"
         >
-          Hello Everyone
-        </motion.p>
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-pulse-dot" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+          <span className="font-mono text-xs font-medium text-emerald-200">
+            {profile.statusBadge}
+          </span>
+        </motion.div>
 
+        {/* Name */}
         <motion.h1
-          variants={itemVariants}
-          className="mt-6 font-display text-[3rem] font-extrabold leading-none tracking-[-2px] text-white sm:text-6xl md:text-7xl lg:text-[5.5rem]"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
+          className="mt-7 font-display text-[2.75rem] font-bold leading-[1.04] tracking-[-0.03em] text-white sm:text-6xl md:text-7xl lg:text-[5rem]"
         >
-          I&apos;m {profile.name.split(' ')[0]}{' '}
-          <span className="text-gradient-static">{profile.name.split(' ').slice(1).join(' ')}</span>
-          <span className="text-white">.</span>
+          Hi, I&apos;m{' '}
+          <span className="text-gradient-accent">{profile.name}</span>
         </motion.h1>
 
+        {/* Positioning line */}
         <motion.p
-          variants={itemVariants}
-          className="mt-8 font-serif-role text-base font-semibold uppercase tracking-[4px] text-white/90 sm:text-xl md:text-2xl"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.12, ease: EASE }}
+          className="mt-4 inline-flex items-center gap-2 font-mono text-sm font-medium text-indigo-200 sm:text-base"
         >
-          {roleLine}
+          <Terminal size={16} className="text-indigo-400" />
+          {profile.headline}
         </motion.p>
 
-        <motion.div
-          variants={itemVariants}
-          className="mt-12 flex flex-wrap items-center justify-center gap-4"
+        {/* Concise summary */}
+        <motion.p
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.18, ease: EASE }}
+          className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
         >
-          <button onClick={() => scrollTo('projects')} className="btn-white">
-            <FolderGit2 size={18} />
+          {profile.tagline}
+        </motion.p>
+
+        {/* Focus pills */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.24, ease: EASE }}
+          className="mt-7 flex flex-wrap items-center justify-center gap-2"
+        >
+          {profile.heroRoles.map((role) => (
+            <span
+              key={role}
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-xs text-slate-200"
+            >
+              {role}
+            </span>
+          ))}
+        </motion.div>
+
+        {/* CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3, ease: EASE }}
+          className="mt-9 flex flex-wrap items-center justify-center gap-3"
+        >
+          <button
+            onClick={() => scrollTo('projects')}
+            className="btn-primary-dark"
+          >
             View Projects
+            <ArrowUpRight size={16} />
           </button>
+          <button
+            onClick={() => scrollTo('contact')}
+            className="btn-secondary-dark"
+          >
+            Get in Touch
+          </button>
+        </motion.div>
+
+        {/* Social links */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.38, ease: EASE }}
+          className="mt-7 flex items-center justify-center gap-3"
+        >
           <a
             href={profile.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-outline-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 transition-colors duration-200 hover:border-indigo-400/40 hover:bg-white/10 hover:text-white"
+            aria-label="GitHub profile"
           >
-            <FaGithub size={18} />
-            GitHub
+            <FaGithub size={17} />
+          </a>
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 transition-colors duration-200 hover:border-indigo-400/40 hover:bg-white/10 hover:text-white"
+            aria-label="LinkedIn profile"
+          >
+            <FaLinkedinIn size={16} />
+          </a>
+          <a
+            href={`mailto:${profile.email}`}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 transition-colors duration-200 hover:border-indigo-400/40 hover:bg-white/10 hover:text-white"
+            aria-label="Send email"
+          >
+            <Mail size={16} />
           </a>
         </motion.div>
       </motion.div>
 
-      <motion.button
-        onClick={() => scrollTo('about')}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.8 }}
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-white/50 transition-colors duration-300 hover:text-white"
-        aria-label="Scroll down"
+      {/* Bottom quick-stats strip */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.42, ease: EASE }}
+        className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-10 sm:px-8"
       >
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <ArrowDown size={24} />
-        </motion.div>
-      </motion.button>
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-md md:grid-cols-4 md:divide-x md:divide-white/10 md:gap-0 md:p-0">
+          {heroStats.map((stat) => (
+            <div key={stat.label} className="md:px-6 md:py-4 text-left md:text-center">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                {stat.label}
+              </p>
+              <p className="mt-1 font-display text-sm font-semibold text-white">
+                {stat.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 flex justify-center">
+          <button
+            onClick={() => scrollTo('about')}
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 transition-colors duration-200 hover:text-white"
+            aria-label="Scroll to About section"
+          >
+            Scroll
+            <ArrowDown size={14} />
+          </button>
+        </div>
+      </motion.div>
     </section>
   );
 }
-
